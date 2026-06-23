@@ -28,10 +28,10 @@ COLLECTION_NAME = "pokemons"
 # IMAGE_EMBED_MODEL — CLIP vision encoder; embeds actual Pokemon artwork.
 # CLIP_TEXT_MODEL   — CLIP text encoder; same vector space as the vision
 #                     encoder, so text phrases can be compared against images.
-TEXT_EMBED_MODEL = "BAAI/bge-base-en-v1.5"
-CACHE_EMBED_MODEL = "redis/langcache-embed-v1"
-IMAGE_EMBED_MODEL = "laion/CLIP-ViT-H-14-laion2B-s32B-b79K"
-CLIP_TEXT_MODEL = "laion/CLIP-ViT-H-14-laion2B-s32B-b79K"
+TEXT_EMBED_MODEL = "BAAI/bge-small-en-v1.5"
+CACHE_EMBED_MODEL = "all-MiniLM-L3-v2"
+IMAGE_EMBED_MODEL = "sentence-transformers/clip-ViT-B-32"
+CLIP_TEXT_MODEL = "sentence-transformers/clip-ViT-B-32"
 
 # ── Search ─────────────────────────────────────────────────────────────────────
 MAX_RESULTS = 30   # max Qdrant hits returned per search query

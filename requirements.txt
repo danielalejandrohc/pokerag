@@ -1,15 +1,11 @@
 streamlit
-redis>=4.6.0,<6.0.0
 redisvl>=0.7.0
 qdrant-client
 fastembed[image]
 Pillow
-langchain
 langchain-ollama
-langchain-community
 langchain-core
 sentence-transformers
-torch 
-torchvision
 langchain-google-genai
-sentence-transformers
+torchvision
+requests

@@ -16,9 +16,11 @@ QDRANT_HOST = os.getenv("QDRANT_HOST", "localhost")
 QDRANT_PORT = int(os.getenv("QDRANT_PORT", 6333))
 
 COLLECTION_NAME = "pokemons"
-TEXT_VECTOR_SIZE = 768   # BAAI/bge-base-en-v1.5
-IMAGE_VECTOR_SIZE = 1024  # laion/CLIP-ViT-H-14-laion2B-s32B-b79K
+TEXT_VECTOR_SIZE = 384 # Upgrade it to 768 if you upgrade to BAAI/bge-base-en-v1.5 text model
+IMAGE_VECTOR_SIZE = 512 # Upgrade it to 1024 if you upgrade to laion/CLIP-ViT-H-14-laion2B-s32B-b79K image model
 MAX_WORKERS = 10
+TEXT_MODEL = "BAAI/bge-micro-v2" # Upgrade to BAAI/bge-base-en-v1.5 If you wan't more powerful text embeddings
+IMAGE_MODEL = "sentence-transformers/clip-ViT-B-32" # Upgrade to laion/CLIP-ViT-H-14-laion2B-s32B-b79K If you wan't more powerful image embeddings 
 
 _failed_pokemon_names = set()
 _text_model: TextEmbedding | None = None
@@ -31,7 +33,7 @@ def _get_text_model() -> TextEmbedding:
     global _text_model
     with _text_model_lock:
         if _text_model is None:
-            _text_model = TextEmbedding("BAAI/bge-base-en-v1.5")
+            _text_model = TextEmbedding(TEXT_MODEL)
     return _text_model
 
 
@@ -39,7 +41,7 @@ def _get_image_model() -> SentenceTransformer:
     global _image_model
     with _image_model_lock:
         if _image_model is None:
-            _image_model = SentenceTransformer("laion/CLIP-ViT-H-14-laion2B-s32B-b79K")
+            _image_model = SentenceTransformer(IMAGE_MODEL)
     return _image_model
 
 
