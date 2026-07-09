@@ -1,5 +1,7 @@
 import logging
+import json
 import streamlit as st
+import streamlit.components.v1 as components
 
 logging.basicConfig(level=logging.DEBUG, format="%(asctime)s %(levelname)-8s %(name)s — %(message)s")
 for _noisy in ("httpx", "httpcore", "filelock", "PIL", "urllib3"):
@@ -10,6 +12,10 @@ from ui import render_grid
 
 st.set_page_config(page_title="PokéRAG", page_icon="🔴", layout="wide")
 st.title("PokéRAG — Pokémon Search")
+
+SEARCH_INPUT_LABEL = "Describe the Pokémon you're looking for"
+SEARCH_INPUT_DOM_ID = "pokerag-search-input"
+
 
 # Block the UI until both Qdrant collections are ready.
 # The data_loader runs before Streamlit starts, but on the first boot it can
@@ -30,9 +36,9 @@ with tab_txt:
 
     with col_search:
         query = st.text_input(
-            "Describe the Pokémon you're looking for",
+            SEARCH_INPUT_LABEL,
             placeholder="A small orange dragon-like lizard with large blue eyes, a rounded snout, a pale cream belly, and a tail ending in a flickering fire",
-            key="txt_query",
+            key=SEARCH_INPUT_DOM_ID,
         )
     with col_filter:
         source_filter = st.selectbox(

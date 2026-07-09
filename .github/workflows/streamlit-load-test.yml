@@ -1,0 +1,71 @@
+name: Streamlit Load Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Deployed Streamlit URL to test
+        required: false
+        default: https://pokerag.streamlit.app/
+      pokemon_names:
+        description: Comma-separated Pokemon names to query
+        required: false
+        default: pikachu,charizard,bulbasaur,squirtle,eevee,snorlax,mewtwo,lucario,gengar,dragonite,gardevoir,blaziken,greninja,garchomp,tyranitar,metagross,lapras,alakazam,machamp,umbreon
+      rounds:
+        description: Full passes over all Pokemon names
+        required: false
+        default: "1"
+      concurrency:
+        description: Parallel browser sessions
+        required: false
+        default: "4"
+      timeout_seconds:
+        description: Per-scenario timeout in seconds
+        required: false
+        default: "60"
+      max_failures:
+        description: Allowed failed scenarios before workflow fails
+        required: false
+        default: "0"
+
+jobs:
+  load-test:
+    name: Run Browser Load Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Playwright
+        run: |
+          python -m pip install --upgrade pip
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Run Streamlit load test
+        run: |
+          python scripts/streamlit_load_test.py \
+            --base-url "${{ inputs.base_url }}" \
+            --names "${{ inputs.pokemon_names }}" \
+            --rounds "${{ inputs.rounds }}" \
+            --concurrency "${{ inputs.concurrency }}" \
+            --timeout-seconds "${{ inputs.timeout_seconds }}" \
+            --max-failures "${{ inputs.max_failures }}" \
+            --output-json "load-test-results.json"
+
+      - name: Upload load test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: streamlit-load-test
+          path: |
+            load-test-results.json
+            artifacts/load-test/*.png
+          if-no-files-found: warn

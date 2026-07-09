@@ -17,6 +17,7 @@ A Retrieval-Augmented Generation (RAG) application built with Streamlit that let
 - [How Each Component Works](#how-each-component-works)
 - [Configuration Reference](#configuration-reference)
 - [Startup Flow](#startup-flow)
+- [Manual Load Test (GitHub Actions)](#manual-load-test-github-actions)
 
 ---
 
@@ -257,8 +258,13 @@ pokemon_loader.py  (10 concurrent workers)
 
 ```
 pokerag/
+├── .github/
+│   └── workflows/
+│       └── streamlit-load-test.yml # Manual browser load test workflow
 ├── data_loader/
 │   └── pokemon_loader.py       # One-time ingestion: fetches PokeAPI, embeds, indexes
+├── scripts/
+│   └── streamlit_load_test.py  # Playwright scenario runner used by GitHub Actions
 ├── streamlit_app/
 │   ├── app.py                  # Main page: text search
 │   ├── pages/
@@ -445,3 +451,53 @@ http://localhost:8501
 ```
 
 On first run the ingestion step takes several minutes (network + embedding). On subsequent runs it is skipped and the app starts in seconds.
+
+---
+
+## Manual Load Test (GitHub Actions)
+
+The repository includes a manual GitHub Actions workflow that runs a browser-level test against the deployed Streamlit app.
+
+- Workflow file: [.github/workflows/streamlit-load-test.yml](.github/workflows/streamlit-load-test.yml)
+- Runner script: [scripts/streamlit_load_test.py](scripts/streamlit_load_test.py)
+- Default target URL: https://pokerag.streamlit.app/
+- Default dataset: 20 Pokemon names
+
+Each scenario runs the same UI path a user follows:
+
+1. Search by text on the main page.
+2. Click Explore on the results grid.
+3. Click Back to Search on the explore page.
+
+The workflow is manual only (no schedule).
+
+### Trigger The Workflow
+
+1. Open the repository in GitHub.
+2. Go to Actions.
+3. Select Streamlit Load Test.
+4. Click Run workflow.
+5. Optionally override inputs, then run.
+
+Supported inputs:
+
+- base_url
+- pokemon_names (comma-separated)
+- rounds
+- concurrency
+- timeout_seconds
+- max_failures
+
+### Results And Artifacts
+
+The run outputs summary counts only:
+
+- total scenarios
+- successful
+- failed
+- success rate
+
+Artifacts uploaded by the workflow:
+
+- load-test-results.json
+- artifacts/load-test/*.png (failure screenshots when a scenario fails)
